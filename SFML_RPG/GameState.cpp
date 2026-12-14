@@ -23,10 +23,13 @@ void GameState::initKeybinds()
 
 void GameState::initTextures()
 {
-	if (!this->textures["PLAYER_SHEET"].loadFromFile("Resources/Images/Sprites/Player/doge.png"))
+	if (!this->textures["PLAYER_SHEET"].loadFromFile("Resources/Images/Sprites/Player/adventurer_sheet.png"))
 	{
-		throw "ERROR::GAMESTATE::INITTEXTURES::Failed to load player_sheet.png";
+		throw "ERROR::GAMESTATE::INITTEXTURES::Failed to load adventurer_sheet.png";
 	}
+
+	// Pixel art: keep hard pixel edges when the sprite is scaled up (no blurring)
+	this->textures["PLAYER_SHEET"].setSmooth(false);
 }
 
 void GameState::initPlayers()
@@ -50,15 +53,25 @@ GameState::~GameState()
 
 void GameState::updateInput(const float& dt)
 {
-	//Update player input
+	//Build one direction from every movement key that is held
+	sf::Vector2f direction(0.f, 0.f);
+
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key(this->keybinds.at("MOVE_LEFT"))))
-		this->player->move(dt, -1.f, 0.f);
+		direction.x -= 1.f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key(this->keybinds.at("MOVE_RIGHT"))))
-		this->player->move(dt, 1.f, 0.f);
+		direction.x += 1.f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key(this->keybinds.at("MOVE_UP"))))
-		this->player->move(dt, 0.f, -1.f);
+		direction.y -= 1.f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key(this->keybinds.at("MOVE_DOWN"))))
-		this->player->move(dt, 0.f, 1.f);
+		direction.y += 1.f;
+
+	//Length 1 in every direction, so diagonals are no longer ~41% faster
+	if (direction.x != 0.f || direction.y != 0.f)
+		direction = direction.normalized();
+
+	//Move every frame, even with no keys held, so velocity drops to zero
+	//when you let go and the player switches to the idle animation
+	this->player->move(dt, direction.x, direction.y);
 
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key(this->keybinds.at("CLOSE"))))
 		this->endState();

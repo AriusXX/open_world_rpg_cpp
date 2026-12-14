@@ -10,6 +10,8 @@
 #include <vector>
 #include <stack>
 #include <map>
+#include <memory>
+#include <cmath>
 
 #include "SFML\System.hpp"
 #include "SFML\Window.hpp"

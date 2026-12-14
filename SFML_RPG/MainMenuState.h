@@ -1,7 +1,7 @@
 #ifndef MAINMENUSTATE_H
 #define MAINMENUSTATE_H
 
-#include "Gamestate.h"
+#include "GameState.h"
 #include "Button.h"
 
 class MainMenuState : public State

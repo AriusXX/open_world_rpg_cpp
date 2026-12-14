@@ -6,17 +6,18 @@ class Player :
     public Entity
 {
 private:
-	//Variables
-
     //Initializer functions
-	void initVariables();
-	void initComponents();
+	void initAnimations();
+
+	//Update helpers
+	void updateAnimation(const float& dt);
 
 public:
-    Player(float x, float y, sf::Texture& texture);
+    Player(float x, float y, sf::Texture& textureSheet);
     virtual ~Player();
 
 	//Functions
+	void update(const float& dt) override;
 };
 
 #endif
