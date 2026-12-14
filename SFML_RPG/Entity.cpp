@@ -2,9 +2,7 @@
 
 void Entity::initVariables()
 {
-	this->texture = NULL;
-	this->sprite = NULL;
-	this->movementSpeed = 100.f;
+	this->movementComponent = NULL;
 }
 
 Entity::Entity()
@@ -14,31 +12,33 @@ Entity::Entity()
 
 Entity::~Entity()
 {
-	delete this->sprite;
+	delete this->movementComponent;
 }
 
 //Component functions
-void Entity::createSprite(sf::Texture* texture)
+void Entity::setTexture(sf::Texture& texture)
 {
-	this->texture = texture;
-	this->sprite = new sf::Sprite(*this->texture);
+	this->sprite.setTexture(texture, true);
+}
+
+void Entity::createMovementComponent(const float maxVelocity)
+{
+	this->movementComponent = new MovementComponent(this->sprite, maxVelocity);
 }
 
 
 //Functions
 void Entity::setPosition(const float x, const float y)
 {
-	if (this->sprite)
-	{
-		this->sprite->setPosition({ x, y });
-	}
+		this->sprite.setPosition({ x, y });
 }
 
 void Entity::move(const float& dt, const float dir_x, const float dir_y)
 {
-	if (this->sprite)
+	if (this->movementComponent)
 	{
-		this->sprite->move(sf::Vector2f(dir_x * this->movementSpeed * dt, dir_y * this->movementSpeed * dt));
+		this->movementComponent->move(dir_x, dir_y, dt); //Sets velocity
+
 	}
 }
 
@@ -49,11 +49,5 @@ void Entity::update(const float& dt)
 
 void Entity::render(sf::RenderTarget* target)
 {
-	if (this->sprite)
-	{
-		if (this->sprite)
-		{
-			target->draw(*this->sprite);
-		}
-	}
+			target->draw(this->sprite);
 }
