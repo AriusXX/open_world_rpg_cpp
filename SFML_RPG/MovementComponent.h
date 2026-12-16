@@ -25,6 +25,7 @@ private:
 	sf::Sprite& sprite;
 
 	float maxVelocity;
+	float speedMultiplier; // 1 = normal speed, >1 = faster (sprint)
 
 	sf::Vector2f velocity;
 	sf::Vector2f acceleration;
@@ -39,6 +40,9 @@ public:
 
 	//Accessors
 	const sf::Vector2f& getVelocity() const;
+
+	//Modifiers
+	void setSpeedMultiplier(const float multiplier);
 
 	//Functions
 	void move(const float dir_x, const float dir_y, const float dt);

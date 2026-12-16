@@ -3,6 +3,7 @@
 
 #include "MovementComponent.h"
 #include "AnimationComponent.h"
+#include "HitboxComponent.h"
 
 class Entity
 {
@@ -11,9 +12,11 @@ protected:
 	sf::Texture defaultTexture;
 	sf::Sprite sprite{ defaultTexture };
 
-	// unique_ptr deletes the components automatically when the Entity is destroyed
+	// unique_ptr deletes the components automatically when the Entity is destroyed.
+	// Any of them can be missing (nullptr): an entity only gets what it needs.
 	std::unique_ptr<MovementComponent> movementComponent;
 	std::unique_ptr<AnimationComponent> animationComponent;
+	std::unique_ptr<HitboxComponent> hitboxComponent;
 
 public:
 	Entity();
@@ -28,6 +31,10 @@ public:
 	void setTexture(sf::Texture& texture);
 	void createMovementComponent(const float maxVelocity);
 	void createAnimationComponent();
+	void createHitboxComponent(float offsetX, float offsetY, float width, float height);
+
+	//Accessors
+	bool intersects(const sf::FloatRect& other) const;
 
 	//Functions
 	virtual void setPosition(const float x, const float y);

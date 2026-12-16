@@ -135,6 +135,7 @@
   <ItemGroup>
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="AnimationComponent.cpp" />
+    <ClCompile Include="HitboxComponent.cpp" />
     <ClCompile Include="Entity.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameState.cpp" />
@@ -147,6 +148,7 @@
   <ItemGroup>
     <ClInclude Include="Button.h" />
     <ClInclude Include="AnimationComponent.h" />
+    <ClInclude Include="HitboxComponent.h" />
     <ClInclude Include="Entity.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameState.h" />
