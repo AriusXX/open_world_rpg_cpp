@@ -17,7 +17,7 @@ void Entity::setTexture(sf::Texture& texture)
 
 void Entity::createMovementComponent(const float maxVelocity)
 {
-	this->movementComponent = std::make_unique<MovementComponent>(this->sprite, maxVelocity);
+	this->movementComponent = std::make_unique<MovementComponent>(maxVelocity);
 }
 
 void Entity::createAnimationComponent()
@@ -38,6 +38,26 @@ bool Entity::intersects(const sf::FloatRect& other) const
 	return this->hitboxComponent && this->hitboxComponent->intersects(other);
 }
 
+sf::Vector2f Entity::getVelocity() const
+{
+	if (this->movementComponent)
+		return this->movementComponent->getVelocity();
+	return { 0.f, 0.f };
+}
+
+sf::FloatRect Entity::getHitboxBounds() const
+{
+	// No hitbox: fall back to the whole sprite
+	if (this->hitboxComponent)
+		return this->hitboxComponent->getGlobalBounds();
+	return this->sprite.getGlobalBounds();
+}
+
+sf::Vector2f Entity::getCenter() const
+{
+	return this->sprite.getGlobalBounds().getCenter();
+}
+
 
 //Functions
 void Entity::setPosition(const float x, const float y)
@@ -48,12 +68,18 @@ void Entity::setPosition(const float x, const float y)
 		this->hitboxComponent->update();
 }
 
-void Entity::move(const float& dt, const float dir_x, const float dir_y)
+void Entity::setMoveDirection(const float dir_x, const float dir_y)
 {
 	if (this->movementComponent)
-	{
-		this->movementComponent->move(dir_x, dir_y, dt); //Sets velocity
-	}
+		this->movementComponent->setDirection(dir_x, dir_y); //Sets velocity only
+}
+
+void Entity::moveBy(const sf::Vector2f& offset)
+{
+	this->sprite.move(offset);
+
+	if (this->hitboxComponent)
+		this->hitboxComponent->update(); // keep the hitbox on the sprite
 }
 
 void Entity::update(const float& dt)

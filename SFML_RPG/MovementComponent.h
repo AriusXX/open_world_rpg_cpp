@@ -19,23 +19,21 @@
 #include "SFML\Audio.hpp"
 #include "SFML\Network.hpp"
 
+/*
+	Works out how fast an entity wants to move (its velocity).
+	It doesn't move anything itself: GameState applies the velocity and
+	checks it against the tile map, so walls can stop it.
+*/
 class MovementComponent
 {
 private:
-	sf::Sprite& sprite;
-
 	float maxVelocity;
 	float speedMultiplier; // 1 = normal speed, >1 = faster (sprint)
 
 	sf::Vector2f velocity;
-	sf::Vector2f acceleration;
-	sf::Vector2f deceleration;
-
-	//Intializer functions
-
 
 public:
-	MovementComponent(sf::Sprite& sprite, float maxVelocity);
+	explicit MovementComponent(float maxVelocity);
 	virtual ~MovementComponent();
 
 	//Accessors
@@ -45,7 +43,7 @@ public:
 	void setSpeedMultiplier(const float multiplier);
 
 	//Functions
-	void move(const float dir_x, const float dir_y, const float dt);
+	void setDirection(const float dir_x, const float dir_y);
 	void update(const float& dt);
 };
 

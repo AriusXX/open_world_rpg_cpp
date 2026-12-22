@@ -1,5 +1,7 @@
 #include "GameState.h"
 
+#include <algorithm>
+
 //Initializer functions
 void GameState::initKeybinds()
 {
@@ -34,14 +36,21 @@ void GameState::initTextures()
 
 void GameState::initPlayers()
 {
-	this->player = new Player(0, 0, this->textures["PLAYER_SHEET"]);
+	const sf::Vector2f spawn = this->tileMap.getSpawnPoint();
+	this->player = new Player(spawn.x, spawn.y, this->textures["PLAYER_SHEET"]);
 }
 
-void GameState::initTestBlock()
+void GameState::initTileMap()
 {
-	this->testBlock.setSize({ 64.f, 64.f });
-	this->testBlock.setPosition({ 400.f, 300.f });
-	this->testBlock.setFillColor(sf::Color(90, 90, 110));
+	// 16x16 tiles drawn at 4x, the same scale as the player
+	this->tileMap.loadFromFile("Resources/Maps/level1.txt", "Resources/Images/Tiles/tileset.png", 4.f);
+}
+
+void GameState::initView()
+{
+	// A camera the size of the window; updateView() moves it to follow the player
+	this->view.setSize(sf::Vector2f(this->window->getSize()));
+	this->updateView();
 }
 
 //Constructors and Destructors
@@ -49,8 +58,9 @@ GameState::GameState(sf::RenderWindow* window, std::map<std::string, int>* suppo
 {
 	this->initKeybinds();
 	this->initTextures();
+	this->initTileMap();   // before the player: the map says where the player starts
 	this->initPlayers();
-	this->initTestBlock();
+	this->initView();      // after the player: the camera centers on them
 }
 
 GameState::~GameState()
@@ -83,24 +93,57 @@ void GameState::updateInput(const float& dt)
 
 	//Move every frame, even with no keys held, so velocity drops to zero
 	//when you let go and the player switches to the idle animation
-	this->player->move(dt, direction.x, direction.y);
+	this->player->setMoveDirection(direction.x, direction.y);
 
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key(this->keybinds.at("CLOSE"))))
 		this->endState();
 }
 
+void GameState::updatePlayerMovement(const float& dt)
+{
+	const sf::Vector2f step = this->player->getVelocity() * dt;
+
+	// Move one axis at a time. If a step would put the hitbox inside a wall,
+	// undo that step. Doing X and Y separately lets you slide along a wall
+	// while pushing into it diagonally, instead of sticking to it.
+	this->player->moveBy({ step.x, 0.f });
+	if (this->tileMap.collides(this->player->getHitboxBounds()))
+		this->player->moveBy({ -step.x, 0.f });
+
+	this->player->moveBy({ 0.f, step.y });
+	if (this->tileMap.collides(this->player->getHitboxBounds()))
+		this->player->moveBy({ 0.f, -step.y });
+}
+
+void GameState::updateView()
+{
+	const sf::Vector2f viewSize = this->view.getSize();
+	const sf::Vector2f mapSize = this->tileMap.getSize();
+	sf::Vector2f center = this->player->getCenter();
+
+	// Keep the camera inside the map so you never see past the edge.
+	// (If the map is smaller than the window on an axis, just center it.)
+	if (mapSize.x > viewSize.x)
+		center.x = std::clamp(center.x, viewSize.x / 2.f, mapSize.x - viewSize.x / 2.f);
+	else
+		center.x = mapSize.x / 2.f;
+
+	if (mapSize.y > viewSize.y)
+		center.y = std::clamp(center.y, viewSize.y / 2.f, mapSize.y - viewSize.y / 2.f);
+	else
+		center.y = mapSize.y / 2.f;
+
+	// Whole pixels only: a camera between pixels makes pixel art shimmer
+	this->view.setCenter({ std::round(center.x), std::round(center.y) });
+}
+
 void GameState::update(const float& dt)
 {
 	this->updateMousePositions();
-	this->updateInput(dt);
-
-	this->player->update(dt);
-
-	//Hitbox test: the block turns red while the player's hitbox overlaps it
-	if (this->player->intersects(this->testBlock.getGlobalBounds()))
-		this->testBlock.setFillColor(sf::Color(200, 60, 60));
-	else
-		this->testBlock.setFillColor(sf::Color(90, 90, 110));
+	this->updateInput(dt);          // read keys -> direction + sprint
+	this->updatePlayerMovement(dt); // move, stopping at walls
+	this->player->update(dt);       // animation
+	this->updateView();             // camera follows
 }
 
 void GameState::render(sf::RenderTarget* target)
@@ -108,8 +151,12 @@ void GameState::render(sf::RenderTarget* target)
 	if (!target)
 		target = this->window;
 
-	target->draw(this->testBlock);
+	// Draw the world through the camera...
+	target->setView(this->view);
+	this->tileMap.render(*target);
 	this->player->render(target);
 
-	
+	// ...then put the default view back, so the main menu (and any UI later)
+	// draws in normal screen coordinates
+	target->setView(target->getDefaultView());
 }

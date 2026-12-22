@@ -2,18 +2,25 @@
 #define GAMESTATE_H
 
 #include "State.h"
+#include "TileMap.h"
+
 class GameState :
     public State
 {
 private:
+	TileMap tileMap;
 	Player* player;
-	sf::RectangleShape testBlock; // temporary: something to touch while testing hitboxes
+	sf::View view; // the camera
 
 	//Functions
 	void initKeybinds();
 	void initTextures();
+	void initTileMap();
 	void initPlayers();
-	void initTestBlock();
+	void initView();
+
+	void updatePlayerMovement(const float& dt);
+	void updateView();
 
 public:
 	GameState(sf::RenderWindow* window, std::map<std::string, int>* supportedKeys, std::stack<State*>* states);

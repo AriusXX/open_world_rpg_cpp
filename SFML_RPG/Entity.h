@@ -35,10 +35,14 @@ public:
 
 	//Accessors
 	bool intersects(const sf::FloatRect& other) const;
+	sf::Vector2f getVelocity() const;
+	sf::FloatRect getHitboxBounds() const;
+	sf::Vector2f getCenter() const;
 
 	//Functions
 	virtual void setPosition(const float x, const float y);
-	virtual void move(const float& dt, const float x, const float y);
+	virtual void setMoveDirection(const float x, const float y);
+	virtual void moveBy(const sf::Vector2f& offset);
 	virtual void update(const float& dt);
 	virtual void render(sf::RenderTarget* target);
 };

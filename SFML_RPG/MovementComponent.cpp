@@ -1,8 +1,8 @@
 #include "MovementComponent.h"
 
-MovementComponent::MovementComponent(sf::Sprite& sprite, float maxVelocity): sprite(sprite), maxVelocity(maxVelocity), speedMultiplier(1.f)
+MovementComponent::MovementComponent(float maxVelocity)
+	: maxVelocity(maxVelocity), speedMultiplier(1.f)
 {
-
 }
 
 MovementComponent::~MovementComponent()
@@ -23,14 +23,12 @@ void MovementComponent::setSpeedMultiplier(const float multiplier)
 
 
 //Functions
-void MovementComponent::move(const float dir_x, const float dir_y, const float dt)
+void MovementComponent::setDirection(const float dir_x, const float dir_y)
 {
 	const float speed = this->maxVelocity * this->speedMultiplier;
 
 	this->velocity.x = speed * dir_x;
 	this->velocity.y = speed * dir_y;
-
-	this->sprite.move(this->velocity * dt); //Uses velocity
 }
 
 void MovementComponent::update(const float& dt)
